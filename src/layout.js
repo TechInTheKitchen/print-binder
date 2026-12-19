@@ -112,7 +112,9 @@ function splitGridPages(pages,order) {
 
 export function makeLayout(config, pages) {
   if(config.mode==='spread')return makeSpreadLayout(config,pages);
-  const {width,height,cols,rows,margin,mode}=config;
+  const {width,height,rows,margin,mode}=config;
+  const splitBooklet=mode==='grid'&&config.sourceSplit==='booklet-print';
+  const cols=splitBooklet?2:config.cols,outputMode=splitBooklet?'booklet':mode;
   const gap=config.edgeToEdge?0:config.gap;
   const rowGap=config.edgeToEdge?0:config.rowGap??gap,pageScale=config.pageScale??100;
   if (![width,height,cols,rows,margin,gap].every(Number.isFinite)) throw new Error('Enter a valid number in every layout field.');
@@ -125,9 +127,16 @@ export function makeLayout(config, pages) {
   if(mode==='passport'&&rows!==2)throw new Error('Passport booklets use 2 rows. Choose any number of columns.');
   let cellWidth=(width-2*margin-(cols-1)*gap)/cols,cellHeight=(height-2*margin-(rows-1)*rowGap)/rows;
   if(cellWidth<12||cellHeight<12)throw new Error('Margins or gaps leave too little room for the pages.');
-  const split=mode==='grid'&&['left-right','booklet'].includes(config.sourceSplit);
+  const split=splitBooklet||mode==='grid'&&['left-right','booklet'].includes(config.sourceSplit);
   const tiles=split?splitGridPages(pages,config.sourceSplit):pages;
-  const indices=parseRange(config.range,tiles.length),sides=arrange(indices,cols,rows,mode,config.flow,config.reverse);
+  const indices=parseRange(config.range,tiles.length);
+  let readingOrder=indices;
+  if(splitBooklet&&indices.length>1){
+    const pagesPerSheet=4*rows;
+    const padding=(pagesPerSheet-indices.length%pagesPerSheet)%pagesPerSheet;
+    readingOrder=[...indices.slice(0,-1),...Array(padding).fill(null),indices.at(-1)];
+  }
+  const sides=arrange(readingOrder,cols,rows,outputMode,config.flow,config.reverse);
   const padding=config.trimPadding??4.32;
   if(!Number.isFinite(padding)||padding<0||padding>72)throw new Error('Source padding must be between 0 and 1 inch (25.4 mm).');
   const crops=sourceCrops(tiles,indices,config.trimMargins,padding,config.consistentTrim!==false);
@@ -154,7 +163,7 @@ export function makeLayout(config, pages) {
     const fit=rotate?turned:normal,scale=config.edgeToEdge?fit:Math.min(fit,(mode==='grid'&&config.enlarge===false)||(mode==='passport'&&config.passportActualSize)?1:Infinity)*(mode==='grid'?pageScale/100:1);
     const w=(rotate?source.height:source.width)*scale,h=(rotate?source.width:source.height)*scale;
     area+=w*h;minScale=Math.min(minScale,scale);
-    const alignX=mode==='grid'&&!config.edgeToEdge?config.alignX:'center',alignY=mode==='grid'&&!config.edgeToEdge?config.alignY:'center';
+    const alignX=mode==='grid'&&!splitBooklet&&!config.edgeToEdge?config.alignX:'center',alignY=mode==='grid'&&!config.edgeToEdge?config.alignY:'center';
     const dx=alignX==='left'?0:alignX==='right'?cellWidth-w:(cellWidth-w)/2,dy=alignY==='top'?0:alignY==='bottom'?cellHeight-h:(cellHeight-h)/2;
     // Passport changes the imposition order, preserving source orientation.
     const turn180=false;
@@ -173,10 +182,10 @@ export function makeLayout(config, pages) {
     if(indices.length%4===2)warnings.push('The final occupied column contains a single double-sided center leaf. Cut away its unused half; bind only the printed leaf. No blank pages are inserted into the signature.');
     if(indices.length%2===1)warnings.push('An odd source-page count leaves one blank reverse in the bound signature. All other unused cells can be cut away.');
     if(blank)warnings.push(`${blank} unused print ${blank===1?'cell':'cells'} on the final sheet. Cut away empty columns or the unused half of the center-leaf column before binding.`);
-  }else if(blank)warnings.push(`${blank} empty ${blank===1?'cell':'cells'} ${mode==='booklet'?`added to complete the ${4*rows}-page booklet sheet sequence`:'on the final output page'}.`);
+  }else if(blank)warnings.push(`${blank} empty ${blank===1?'cell':'cells'} ${outputMode==='booklet'?`added to complete the ${4*rows}-page booklet sheet sequence`:'on the final output page'}.`);
   if(mode==='passport'&&cellWidth<=cellHeight)warnings.push('Passport cells are not landscape. Use portrait paper, fewer columns, or wider paper.');
   if(margin<9)warnings.push('Margins under 0.125 in may fall outside your printer’s printable area.');
   const unique=[...new Set(indices)],trimmed=unique.filter(i=>crops[i].width<tiles[i].width-.1||crops[i].height<tiles[i].height-.1);
   const removed=unique.reduce((sum,i)=>sum+1-crops[i].width*crops[i].height/(tiles[i].width*tiles[i].height),0)/unique.length;
-  return {...config,split,gap,rowGap,originX,originY,indices,sides,placements,cellWidth,cellHeight,blank,coverage,minScale,warnings,trimmed:trimmed.length,removed};
+  return {...config,mode:outputMode,cols,split,gap,rowGap,originX,originY,indices,sides,placements,cellWidth,cellHeight,blank,coverage,minScale,warnings,trimmed:trimmed.length,removed};
 }

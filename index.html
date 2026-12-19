@@ -21,9 +21,9 @@
         <div class="section-title"><span class="step">02</span><h2>Shape your sheet</h2></div>
         <form id="layout" novalidate>
           <div class="presets" aria-label="Layout presets"><button type="button" data-preset="letter">2 × 2 · Letter</button><button type="button" data-preset="tabloid">3 × 2 · Tabloid</button><button type="button" data-preset="booklet">Folded booklet</button><button type="button" data-preset="passport">Passport booklet</button></div>
-          <label>Arrangement<select id="mode"><option value="grid">Grid · pages in reading order</option><option value="booklet">Booklet · fold and bind</option><option value="passport">Passport · landscape pages, horizontal fold</option><option value="spread">Two-column spreads · fold into a booklet</option></select></label>
+          <label>Arrangement<select id="mode"><option value="grid">Grid</option><option value="booklet">Booklet · fold and bind</option><option value="passport">Passport · landscape pages, horizontal fold</option><option value="spread">Two-column spreads · fold into a booklet</option></select></label>
           <div id="source-split-field">
-            <label>Split source pages<select id="source-split" aria-describedby="source-split-help"><option value="none">Keep source pages whole</option><option value="left-right">Split down the middle · left, then right</option><option value="booklet">Split and restore reading order from booklet sheets</option></select></label>
+            <label>Split source pages<select id="source-split" aria-describedby="source-split-help"><option value="none">Keep source pages whole</option><option value="left-right">Split down the middle · left, then right</option><option value="booklet">Split and restore reading order from booklet sheets</option><option value="booklet-print">Split and arrange for booklet printing</option></select></label>
             <p id="source-split-help" class="help">Use this when each uploaded page already contains two pages side by side.</p>
           </div>
           <p id="booklet-help" class="help" hidden>Two columns in booklet order. With multiple rows, cut the rows apart, fold each pair, and nest them in reading order. For duplex printing, flip on the long edge on portrait paper or the short edge on landscape paper.</p>

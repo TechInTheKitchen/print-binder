@@ -66,6 +66,8 @@ The app arranges the file's pages; the printer still controls paper trays, hardw
 
 Use **Split source pages** when each uploaded page contains two pages side by side. **Left, then right** places those halves in file order. **Restore reading order from booklet sheets** unpacks a two-up folded booklet arranged for duplex printing. Provide all sides of one booklet, starting with the outer front and following each front with its back. Page ranges refer to the resulting individual pages. Grid settings such as trimming, fill order, and scale apply to each half.
 
+**Split and arrange for booklet printing** takes spreads in reading order and pairs their halves for a center-fold booklet. With 16 source spreads, the outside face pairs **16b | 1a** and the reverse pairs **1b | 16a**, where `a` is the left half and `b` is the right half. Use one row to fold the sheets as printed. Each row forms its own foldable pair when using multiple rows.
+
 **Booklet** uses two columns. The default two-row, eight-page layout is:
 
 | Position | Front | Back |

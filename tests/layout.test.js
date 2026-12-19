@@ -30,6 +30,21 @@ test('grid can restore a duplex booklet to reading order before selecting split 
   assert.deepEqual(selected.placements[0].slice(0,2).map(p=>[p.index,p.half]),[[0,1],[0,0]]);
   assert.throws(()=>makeLayout(options,spreads.slice(0,3)),/front and back/);
 });
+test('split booklet printing pairs the last half with the first on the two-column outside face',()=>{
+  const spreads=Array.from({length:16},()=>({width:792,height:612}));
+  const plan=makeLayout({...config,sourceSplit:'booklet-print',cols:3,rows:1,reverse:true,flow:'column'},spreads);
+  assert.equal(plan.mode,'booklet');
+  assert.equal(plan.cols,2);
+  assert.deepEqual(plan.sides.slice(0,2),[[31,0],[1,30]]);
+  assert.deepEqual(plan.placements.slice(0,2).map(side=>side.map(p=>[p.index,p.crop.x])),[[[15,396],[0,0]],[[0,396],[15,0]]]);
+  assert.equal(plan.sides.length,16);
+});
+test('split booklet padding preserves the outside pair after applying the source range',()=>{
+  const spreads=Array.from({length:3},()=>({width:792,height:612}));
+  const plan=makeLayout({...config,sourceSplit:'booklet-print',range:'1,3,6'},spreads);
+  assert.deepEqual(plan.sides,[[5,0,null,null],[2,null,null,null]]);
+  assert.equal(plan.blank,5);
+});
 test('split grid trimming and readability use the selected half of a spread',()=>{
   const spread={width:792,height:612,halfBounds:[{x:40,y:80,width:250,height:300},null],textSamples:[{x:70,size:12,count:10}]};
   const plan=makeLayout({...config,sourceSplit:'left-right',trimMargins:true,trimPadding:0},[spread]);

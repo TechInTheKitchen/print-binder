@@ -25,32 +25,40 @@ function config(){
 }
 function issue(text,error=false){const p=document.createElement('p');p.textContent=text;if(error)p.className='error';$('issues').append(p);}
 function update(){
-  const mode=$('mode').value,passport=mode==='passport',spread=mode==='spread',booklet=foldedModes.includes(mode);
+  const mode=$('mode').value,passport=mode==='passport',spread=mode==='spread';
   const sourceSplit=$('source-split').value,split=mode==='grid'&&sourceSplit!=='none';
+  const splitBooklet=split&&sourceSplit==='booklet-print',booklet=splitBooklet||foldedModes.includes(mode);
   $('source-split-field').hidden=mode!=='grid';
-  $('source-split-help').textContent=sourceSplit==='booklet'?'Upload one booklet with two pages per side, with the outer sheet first and each front followed by its back. For eight booklet pages, the file begins 8 | 1, then 2 | 7.':'Use this when each uploaded page already contains two pages side by side. The split goes through the center.';
+  $('source-split-help').textContent={
+    'booklet':'Upload one booklet with two pages per side, with the outer sheet first and each front followed by its back. For eight booklet pages, the file begins 8 | 1, then 2 | 7.',
+    'booklet-print':'Split reading-order spreads into foldable pairs. The outside face puts the last half on the left and the first half on the right.',
+  }[sourceSplit]??'Use this when each uploaded page already contains two pages side by side. The split goes through the center.';
   $('custom-paper').hidden=$('paper').value!=='custom';
   $('booklet-help').hidden=!booklet||spread;
   $('source-paper').hidden=!spread;
-  for(const id of ['cols-field','rows-field','orientation-field','spacing-fields','source-margin-options','tile-options','trim-marks-field'])$(id).hidden=spread;
+  for(const id of ['rows-field','orientation-field','spacing-fields','source-margin-options','tile-options','trim-marks-field'])$(id).hidden=spread;
+  $('cols-field').hidden=spread||splitBooklet;
   $('cols').disabled=booklet&&!passport;$('rows').disabled=passport;
   $('spread-options').hidden=!spread;
   const hasSpreadCovers=$('cover-order').value!=='sequential';
   $('range-label').textContent=spread?'Source spreads':split?'Split pages':'Source pages';
-  $('range-help').textContent=spread?`Use the uploaded file’s page numbers. ${hasSpreadCovers?'The first selected spread supplies the covers.':'Each selected spread contributes two pages, left half first.'}`:split?'Numbering starts after splitting and any booklet reordering. Leave empty to include every half.':'Ranges stay in the order you enter. Leave empty to include every page.';
+  $('range-help').textContent=spread?`Use the uploaded file’s page numbers. ${hasSpreadCovers?'The first selected spread supplies the covers.':'Each selected spread contributes two pages, left half first.'}`:split?`Use ${sourceSplit==='booklet'?'restored reading-order':'split'} page numbers. Leave empty to include every half.`:'Ranges stay in the order you enter. Leave empty to include every page.';
   $('page-numbers-label').textContent=hasSpreadCovers?'Number interior pages in reading order':'Number pages in reading order';
   $('source-label').textContent=spread?'source spreads':split?'split pages':'source pages';
-  $('column-cuts-field').hidden=mode==='booklet'||spread||Number($('cols').value)<2;
+  $('column-cuts-field').hidden=mode==='booklet'||spread||splitBooklet||Number($('cols').value)<2;
   $('row-cuts-field').hidden=passport||spread||Number($('rows').value)<2;
   $('trim-marks-label').textContent=booklet?'Trim outlines around each foldable pair':'Trim outlines around each page';
   $('fold-ticks-field').hidden=$('fold-line-field').hidden=!booklet;
   $('fold-line-label').textContent=passport?'Horizontal fold line between the two pages':'Vertical fold line between the two pages';
-  for(const id of ['gap','row-gap','align-x','align-y'])$(id).disabled=$('edge-to-edge').checked;
-  $('grid-options').hidden=booklet;$('passport-options').hidden=!passport;
-  $('booklet-help').textContent=passport?'Two rows form landscape inner pages. Pages retain their source orientation on both sides; Passport does not rotate or invert them. Bind or staple on the horizontal seam between the two pages. Nest the sheets in order; with multiple columns, cut columns apart first. Duplex: flip on the short edge for portrait sheets (long edge for landscape sheets). The portrait cover is a separate sheet; trim and bind it separately.':'Two columns in booklet order. With multiple rows, cut the rows apart, fold each pair, and nest them in reading order. For duplex printing, flip on the long edge on portrait paper or the short edge on landscape paper.';
+  const edgeToEdge=$('edge-to-edge').checked;
+  for(const id of ['gap','row-gap','align-y'])$(id).disabled=edgeToEdge;
+  $('align-x').disabled=edgeToEdge||splitBooklet;
+  $('flow').disabled=$('reverse').disabled=splitBooklet;
+  $('grid-options').hidden=mode!=='grid';$('passport-options').hidden=!passport;
+  $('booklet-help').textContent=passport?'Two rows form landscape inner pages. Pages retain their source orientation on both sides; Passport does not rotate or invert them. Bind or staple on the horizontal seam between the two pages. Nest the sheets in order; with multiple columns, cut columns apart first. Duplex: flip on the short edge for portrait sheets (long edge for landscape sheets). The portrait cover is a separate sheet; trim and bind it separately.':'Two columns in booklet order. Use one row to fold each sheet as printed. With multiple rows, cut the rows apart before folding and nesting. For duplex printing, flip on the long edge on portrait paper or the short edge on landscape paper.';
   $('staple-side-field').hidden=booklet||!$('staple-marks').checked;$('staple-help').hidden=!$('staple-marks').checked;
   $('staple-help').textContent=passport?'Two small crosses mark the horizontal fold seam of each column, one-third and two-thirds across.':booklet?'Two small crosses mark staple positions along the inside fold seam of each row, one-third and two-thirds down. Marks print on both sides of the sheet.':'Two small crosses mark staple positions, one-third and two-thirds down each page, 0.125 in inside the selected edge. Marks are printed; check their placement over your content.';
-  $('rotate').disabled=booklet||$('rotation').value==='clockwise';
+  $('rotate').disabled=mode!=='grid'||$('rotation').value==='clockwise';
   $('layout-tag').textContent=spread?'Two-column booklet':passport?'Passport':booklet?'Fold & bind':`${$('cols').value} × ${$('rows').value}`;
   $('issues').replaceChildren();layout=null;$('margin-check').textContent='Source margins will be checked when a document is loaded.';$('text-check').textContent='Text size will be checked when a document is loaded.';
   try {
@@ -100,7 +108,9 @@ async function renderPreview(){
       position=`${label} · output ${side+1} of ${captured.sides.length}`;
       caption=`cover · trim to ${(captured.coverTrim.width/72).toFixed(2)} × ${(captured.coverTrim.height/72).toFixed(2)} in`;
     }else if(foldedModes.includes(captured.mode)){
-      const labels=spread?captured.placements[side].map(p=>p?.label??'blank'):captured.sides[side].map(x=>x===null?'blank':x+1);
+      let labels=captured.sides[side].map(x=>x===null?'blank':x+1);
+      if(spread)labels=captured.placements[side].map(p=>p?.label??'blank');
+      if(captured.split)labels=captured.placements[side].map(p=>p?`${p.index+1}${p.half===0?'a':'b'}`:'blank');
       position=`Sheet ${Math.floor(bodySide/2)+1} · ${bodySide%2?'back':'front'} · ${labels.join(' | ')}`;
       if(spread)caption='original spread halves · center fold';
     }
@@ -132,7 +142,11 @@ $('file').addEventListener('change',event=>openFile(event.target.files[0]));
 for(const name of ['dragenter','dragover'])$('dropzone').addEventListener(name,event=>{event.preventDefault();$('dropzone').classList.add('dragging');});
 for(const name of ['dragleave','drop'])$('dropzone').addEventListener(name,event=>{event.preventDefault();$('dropzone').classList.remove('dragging');if(name==='drop')openFile(event.dataTransfer.files[0]);});
 $('layout').addEventListener('submit',event=>event.preventDefault());
-$('layout').addEventListener('input',event=>{if(event.target.id!=='mode')update();});$('format').addEventListener('change',update);
+$('layout').addEventListener('input',event=>{
+  if(event.target.id==='mode')return;
+  if(event.target.id==='source-split')current=0;
+  update();
+});$('format').addEventListener('change',update);
 let paperBeforeSpreads='letter';
 $('mode').addEventListener('change',()=>{
   const mode=$('mode').value;
