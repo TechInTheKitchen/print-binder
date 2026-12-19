@@ -6,8 +6,26 @@ import {guideLines,pageNumbers} from '../src/guides.js';
 const config={mode:'spread',matchSource:true,range:'',pageNumbers:true};
 const letter={width:792,height:612};
 
-test('two-column spreads retain the source halves and put covers on the outside',()=>{
+test('reading-order spreads contribute two sequential pages before booklet imposition',()=>{
   const layout=makeLayout(config,[letter,letter,letter,letter]);
+  assert.deepEqual(layout.sides,[[7,0],[1,6],[5,2],[3,4]]);
+  assert.deepEqual(layout.placements[0].map(({index,label,x,crop,scale})=>[index,label,x,crop,scale]),[
+    [3,'8',0,{x:396,y:0,width:396,height:612},1],
+    [0,'1',396,{x:0,y:0,width:396,height:612},1],
+  ]);
+  assert.deepEqual(pageNumbers(layout,1),[{text:'2',x:198,y:600},{text:'7',x:594,y:600}]);
+});
+
+test('reading-order padding follows all source halves and keeps their numbers',()=>{
+  const layout=makeLayout({...config,range:'3,1,2'},[letter,letter,letter]);
+  assert.deepEqual(layout.sides,[[null,0],[1,null],[5,2],[3,4]]);
+  assert.equal(layout.blank,2);
+  assert.equal(layout.placements[0][1].index,2);
+  assert.deepEqual(pageNumbers(layout,0),[{text:'1',x:594,y:600}]);
+});
+
+test('covers-first spreads retain the source halves and put covers on the outside',()=>{
+  const layout=makeLayout({...config,coverOrder:'back-front'},[letter,letter,letter,letter]);
   assert.deepEqual(layout.sides,[[0,1],[2,7],[6,3],[4,5]]);
   assert.deepEqual(layout.placements[0].map(({label,x,crop,scale})=>[label,x,crop,scale]),[
     ['back cover',0,{x:0,y:0,width:396,height:612},1],
@@ -26,7 +44,7 @@ test('the first selected spread supplies the covers and padding stays inside the
 });
 
 test('paper with a different aspect ratio leaves spare space beyond the center fold',()=>{
-  const layout=makeLayout({...config,matchSource:false,width:900,height:612},[letter]);
+  const layout=makeLayout({...config,matchSource:false,width:900,height:612},[letter,letter]);
   const [left,right]=layout.placements[0];
   assert.equal(left.x,54);
   assert.equal(left.x+left.width,right.x);

@@ -32,8 +32,10 @@ function update(){
   for(const id of ['cols-field','rows-field','orientation-field','spacing-fields','source-margin-options','tile-options','trim-marks-field'])$(id).hidden=spread;
   $('cols').disabled=booklet&&!passport;$('rows').disabled=passport;
   $('spread-options').hidden=!spread;
+  const hasSpreadCovers=$('cover-order').value!=='sequential';
   $('range-label').textContent=spread?'Source spreads':'Source pages';
-  $('range-help').textContent=spread?'Use the uploaded PDF or ODT page numbers. The first selected spread supplies the covers.':'Ranges stay in the order you enter. Leave empty to include every page.';
+  $('range-help').textContent=spread?`Use the uploaded file’s page numbers. ${hasSpreadCovers?'The first selected spread supplies the covers.':'Each selected spread contributes two pages, left half first.'}`:'Ranges stay in the order you enter. Leave empty to include every page.';
+  $('page-numbers-label').textContent=hasSpreadCovers?'Number interior pages in reading order':'Number pages in reading order';
   $('source-label').textContent=spread?'source spreads':'source pages';
   $('column-cuts-field').hidden=mode==='booklet'||spread||Number($('cols').value)<2;
   $('row-cuts-field').hidden=passport||spread||Number($('rows').value)<2;

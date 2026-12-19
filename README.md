@@ -79,9 +79,9 @@ For this booklet layout, use a long-edge duplex flip on portrait paper or a shor
 
 ### Two-column spreads from Google Docs
 
-In Google Docs, export your landscape document using **File → Download → PDF Document**. Upload it and choose **Two-column spreads · fold into a booklet**. Each source page is split at its vertical midpoint, so keep each logical page within its own half. By default the first spread is back cover on the left and front cover on the right. You can switch that order. The remaining spreads are read left to right, top to bottom through the document. A partially filled signature gets blank pages inside the back cover.
+In Google Docs, export your landscape document using **File → Download → PDF Document**. Upload it and choose **Two-column spreads · fold into a booklet**. Each source page is split at its vertical midpoint. By default, the left and right halves of the first spread become pages 1 and 2, the next spread becomes pages 3 and 4, and so on. Print Binder then rearranges those individual pages for duplex printing. If your first spread holds both covers, choose its cover order instead. Extra blanks go after the last page in reading-order mode or inside the back cover in covers-first mode.
 
-**Match first selected spread** preserves the original size and margins when the input spreads share a paper size. Selecting paper with different proportions scales the halves uniformly, keeps them together at the fold, and leaves extra white space. Use **Number interior pages in reading order** for bottom-center page numbers. Existing headers and footers remain in the source artwork. Print at 100% and use a short-edge duplex flip on landscape sheets.
+**Match first selected spread** preserves the original size and margins when the input spreads share a paper size. Selecting paper with different proportions scales the halves uniformly, keeps them together at the fold, and leaves extra white space. Use the page numbering checkbox for bottom-center numbers in reading order. Explicit covers have no added number. Existing headers and footers remain in the source artwork. Print at 100% and use a short-edge duplex flip on landscape sheets.
 
 ### Passport booklets
 
