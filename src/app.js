@@ -15,7 +15,7 @@ function config(){
   if(landscape&&width<height||!landscape&&width>height)[width,height]=[height,width];
   const threshold=Number($('min-text').value);
   if(!Number.isFinite(threshold)||threshold<4||threshold>24)throw new Error('Choose a text warning limit between 4 and 24 pt.');
-  return {width,height,mode,range:$('range').value,threshold,matchSource:paper==='source',coverOrder:$('cover-order').value,pageNumbers:mode==='spread'&&$('page-numbers').checked,
+  return {width,height,mode,range:$('range').value,threshold,sourceSplit:$('source-split').value,matchSource:paper==='source',coverOrder:$('cover-order').value,pageNumbers:mode==='spread'&&$('page-numbers').checked,
     cols:Number($('cols').value),rows:Number($('rows').value),margin:Number($('margin').value)*unit,gap:Number($('gap').value)*unit,rowGap:Number($('row-gap').value)*unit,
     guides:$('guides').checked,columnCuts:$('column-cuts').checked,rowCuts:$('row-cuts').checked,foldTicks:$('fold-ticks').checked,foldLine:$('fold-line').checked,
     stapleMarks:$('staple-marks').checked,stapleSide:$('staple-side').value,edgeToEdge:$('edge-to-edge').checked,passportActualSize:$('passport-actual-size').checked,
@@ -26,6 +26,9 @@ function config(){
 function issue(text,error=false){const p=document.createElement('p');p.textContent=text;if(error)p.className='error';$('issues').append(p);}
 function update(){
   const mode=$('mode').value,passport=mode==='passport',spread=mode==='spread',booklet=foldedModes.includes(mode);
+  const sourceSplit=$('source-split').value,split=mode==='grid'&&sourceSplit!=='none';
+  $('source-split-field').hidden=mode!=='grid';
+  $('source-split-help').textContent=sourceSplit==='booklet'?'Upload one booklet with two pages per side, with the outer sheet first and each front followed by its back. For eight booklet pages, the file begins 8 | 1, then 2 | 7.':'Use this when each uploaded page already contains two pages side by side. The split goes through the center.';
   $('custom-paper').hidden=$('paper').value!=='custom';
   $('booklet-help').hidden=!booklet||spread;
   $('source-paper').hidden=!spread;
@@ -33,10 +36,10 @@ function update(){
   $('cols').disabled=booklet&&!passport;$('rows').disabled=passport;
   $('spread-options').hidden=!spread;
   const hasSpreadCovers=$('cover-order').value!=='sequential';
-  $('range-label').textContent=spread?'Source spreads':'Source pages';
-  $('range-help').textContent=spread?`Use the uploaded file’s page numbers. ${hasSpreadCovers?'The first selected spread supplies the covers.':'Each selected spread contributes two pages, left half first.'}`:'Ranges stay in the order you enter. Leave empty to include every page.';
+  $('range-label').textContent=spread?'Source spreads':split?'Split pages':'Source pages';
+  $('range-help').textContent=spread?`Use the uploaded file’s page numbers. ${hasSpreadCovers?'The first selected spread supplies the covers.':'Each selected spread contributes two pages, left half first.'}`:split?'Numbering starts after splitting and any booklet reordering. Leave empty to include every half.':'Ranges stay in the order you enter. Leave empty to include every page.';
   $('page-numbers-label').textContent=hasSpreadCovers?'Number interior pages in reading order':'Number pages in reading order';
-  $('source-label').textContent=spread?'source spreads':'source pages';
+  $('source-label').textContent=spread?'source spreads':split?'split pages':'source pages';
   $('column-cuts-field').hidden=mode==='booklet'||spread||Number($('cols').value)<2;
   $('row-cuts-field').hidden=passport||spread||Number($('rows').value)<2;
   $('trim-marks-label').textContent=booklet?'Trim outlines around each foldable pair':'Trim outlines around each page';

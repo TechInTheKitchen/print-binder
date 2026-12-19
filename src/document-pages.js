@@ -1,6 +1,6 @@
 import {toCanvas} from 'html-to-image';
 import {collectDocumentText} from './readability.js';
-import {detectMargins} from './margins.js';
+import {detectPageMargins} from './margins.js';
 // Honor saved page divisions, then paginate
 // overflowing blocks. Oversized indivisible blocks are sliced without losing pixels.
 export async function renderDocumentPages(setup,progress=()=>{},warnings=[]) {
@@ -90,7 +90,7 @@ export async function renderDocumentPages(setup,progress=()=>{},warnings=[]) {
     page.canvas=await toCanvas(page.node,{pixelRatio:2,backgroundColor:'#fff',width:page.width/ .75,height:page.height/ .75});
     page.node.remove();delete page.node;
   }
-  for(const page of pages)page.contentBounds=detectMargins(page.canvas,page.width,page.height);
+  for(const page of pages)Object.assign(page,detectPageMargins(page.canvas,page.width,page.height));
   return {kind:'odt',pages,warnings:[...warnings,...(sliced?['An oversized ODT element was split across pages. Inspect the page boundaries for split text or images.']:[])]};
   } finally {frame.remove();}
 }

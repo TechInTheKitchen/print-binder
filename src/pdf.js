@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import {detectMargins} from './margins.js';
+import {detectPageMargins} from './margins.js';
 import {staplePoints,stapleSize} from './staples.js';
 import {coverTrimLines} from './cover.js';
 import {guideLines,guideColor,guideWidth,pageNumbers,pageNumberSize} from './guides.js';
@@ -15,11 +15,11 @@ export async function loadPdf(bytes,progress=()=>{},maxPages=Infinity) {
     const page=await render.getPage(i),v=page.getViewport({scale:1});
     if((await page.getAnnotations()).length)hasAnnotations=true;
     const textSamples=[];
-    try{const text=await page.getTextContent();for(const item of text.items){if(!item.str?.trim()||!item.transform)continue;const tx=pdfjs.Util.transform(v.transform,item.transform),size=Math.hypot(tx[2],tx[3]);if(size>0)textSamples.push({size,count:item.str.replace(/\s/g,'').length});}}catch{/* Unavailable text is reported by the readability check. */}
+    try{const text=await page.getTextContent();for(const item of text.items){if(!item.str?.trim()||!item.transform)continue;const tx=pdfjs.Util.transform(v.transform,item.transform),size=Math.hypot(tx[2],tx[3]);if(size>0)textSamples.push({size,count:item.str.replace(/\s/g,'').length,x:tx[4]});}}catch{/* Unavailable text is reported by the readability check. */}
     pages.push({width:v.width,height:v.height,pdfPage:page,original:document.getPage(i-1),textSamples});
     progress(`Detecting margins on PDF page ${i} of ${render.numPages}…`);
     const canvas=await sourceCanvas({pages},i-1,Math.min(1.5,1000/Math.max(v.width,v.height)));
-    pages.at(-1).contentBounds=detectMargins(canvas,v.width,v.height);
+    Object.assign(pages.at(-1),detectPageMargins(canvas,v.width,v.height));
   }
   return {kind:'pdf',document,render,pages,warnings:hasAnnotations?['This PDF contains annotations or form fields. PDF export embeds page content only; annotation appearances and interactive fields may be omitted. Flatten them in the source, or choose ODT image output to retain the visible preview.']:[]};
 }

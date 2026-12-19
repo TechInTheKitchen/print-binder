@@ -8,6 +8,8 @@ test('margin detection includes faint marks and ignores transparent pixels and b
   const mark=(x,y,value,alpha=255)=>data.set([value,value,value,alpha],(y*width+x)*4);
   mark(8,7,0);mark(12,11,250);mark(0,0,0,0);
   assert.deepEqual(pixelBounds(data,width,height),{x:6,y:5,width:9,height:9});
+  assert.deepEqual(pixelBounds(data,width,height,0,10),{x:6,y:5,width:4,height:5});
+  assert.deepEqual(pixelBounds(data,width,height,10,20),{x:0,y:9,width:5,height:5});
   mark(19,19,0);assert.equal(pixelBounds(data,width,height).width,14);
 });
 const pages=[{width:600,height:800,contentBounds:{x:60,y:80,width:420,height:600}},{width:600,height:800,contentBounds:{x:90,y:60,width:440,height:620}},{width:600,height:800,contentBounds:null}];

@@ -96,6 +96,20 @@ function makeSpreadLayout(config,pages) {
     indices,sides,placements,blank,coverage:area/(sides.length*width*height),minScale,warnings,trimmed:0,removed:0};
 }
 
+function splitGridPages(pages,order) {
+  if(order==='booklet'&&pages.length%2)throw new Error('Booklet print order needs a front and back for each sheet. Include all sides of one booklet, or choose Left, then right.');
+  const halves=pages.flatMap((page,index)=>[0,1].map(half=>({
+    index,half,width:page.width/2,height:page.height,contentBounds:page.halfBounds?.[half],
+  })));
+  if(order!=='booklet')return halves;
+
+  const readingOrder=[];
+  arrange(halves.map((_,index)=>index),2,1,'booklet').flat().forEach((readingIndex,printIndex)=>{
+    readingOrder[readingIndex]=halves[printIndex];
+  });
+  return readingOrder;
+}
+
 export function makeLayout(config, pages) {
   if(config.mode==='spread')return makeSpreadLayout(config,pages);
   const {width,height,cols,rows,margin,mode}=config;
@@ -111,10 +125,12 @@ export function makeLayout(config, pages) {
   if(mode==='passport'&&rows!==2)throw new Error('Passport booklets use 2 rows. Choose any number of columns.');
   let cellWidth=(width-2*margin-(cols-1)*gap)/cols,cellHeight=(height-2*margin-(rows-1)*rowGap)/rows;
   if(cellWidth<12||cellHeight<12)throw new Error('Margins or gaps leave too little room for the pages.');
-  const indices=parseRange(config.range,pages.length),sides=arrange(indices,cols,rows,mode,config.flow,config.reverse);
+  const split=mode==='grid'&&['left-right','booklet'].includes(config.sourceSplit);
+  const tiles=split?splitGridPages(pages,config.sourceSplit):pages;
+  const indices=parseRange(config.range,tiles.length),sides=arrange(indices,cols,rows,mode,config.flow,config.reverse);
   const padding=config.trimPadding??4.32;
   if(!Number.isFinite(padding)||padding<0||padding>72)throw new Error('Source padding must be between 0 and 1 inch (25.4 mm).');
-  const crops=sourceCrops(pages,indices,config.trimMargins,padding,config.consistentTrim!==false);
+  const crops=sourceCrops(tiles,indices,config.trimMargins,padding,config.consistentTrim!==false);
   const shouldRotate=source=>mode!=='passport'&&(mode==='grid'&&config.forceRotate||config.rotate&&Math.min(cellWidth/source.height,cellHeight/source.width)>Math.min(cellWidth/source.width,cellHeight/source.height)+.00001);
   let originX=margin,originY=margin;
   if(config.edgeToEdge){
@@ -142,7 +158,10 @@ export function makeLayout(config, pages) {
     const dx=alignX==='left'?0:alignX==='right'?cellWidth-w:(cellWidth-w)/2,dy=alignY==='top'?0:alignY==='bottom'?cellHeight-h:(cellHeight-h)/2;
     // Passport changes the imposition order, preserving source orientation.
     const turn180=false;
-    return {index,rotate,turn180,scale,crop:source,width:w,height:h,x:originX+(slot%cols)*(cellWidth+gap)+dx,y:originY+Math.floor(slot/cols)*(cellHeight+rowGap)+dy};
+    const placement={index,rotate,turn180,scale,crop:source,width:w,height:h,x:originX+(slot%cols)*(cellWidth+gap)+dx,y:originY+Math.floor(slot/cols)*(cellHeight+rowGap)+dy};
+    if(!split)return placement;
+    const tile=tiles[index];
+    return {...placement,index:tile.index,splitIndex:index,half:tile.half,crop:{...source,x:source.x+tile.half*tile.width}};
   }));
   const blank=sides.flat().filter(p=>p===null).length,coverage=area/(sides.length*width*height);
   const warnings=[];
@@ -157,7 +176,7 @@ export function makeLayout(config, pages) {
   }else if(blank)warnings.push(`${blank} empty ${blank===1?'cell':'cells'} ${mode==='booklet'?`added to complete the ${4*rows}-page booklet sheet sequence`:'on the final output page'}.`);
   if(mode==='passport'&&cellWidth<=cellHeight)warnings.push('Passport cells are not landscape. Use portrait paper, fewer columns, or wider paper.');
   if(margin<9)warnings.push('Margins under 0.125 in may fall outside your printer’s printable area.');
-  const unique=[...new Set(indices)],trimmed=unique.filter(i=>crops[i].width<pages[i].width-.1||crops[i].height<pages[i].height-.1);
-  const removed=unique.reduce((sum,i)=>sum+1-crops[i].width*crops[i].height/(pages[i].width*pages[i].height),0)/unique.length;
-  return {...config,gap,rowGap,originX,originY,indices,sides,placements,cellWidth,cellHeight,blank,coverage,minScale,warnings,trimmed:trimmed.length,removed};
+  const unique=[...new Set(indices)],trimmed=unique.filter(i=>crops[i].width<tiles[i].width-.1||crops[i].height<tiles[i].height-.1);
+  const removed=unique.reduce((sum,i)=>sum+1-crops[i].width*crops[i].height/(tiles[i].width*tiles[i].height),0)/unique.length;
+  return {...config,split,gap,rowGap,originX,originY,indices,sides,placements,cellWidth,cellHeight,blank,coverage,minScale,warnings,trimmed:trimmed.length,removed};
 }

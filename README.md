@@ -64,6 +64,8 @@ The app arranges the file's pages; the printer still controls paper trays, hardw
 
 **Grid** fills cells across rows by default. Customize placement to fill down columns or in a zigzag, reverse the source order, align pages, rotate them, or adjust their scale. This is suitable for cutting mini-pages apart or binding them along an edge.
 
+Use **Split source pages** when each uploaded page contains two pages side by side. **Left, then right** places those halves in file order. **Restore reading order from booklet sheets** unpacks a two-up folded booklet arranged for duplex printing. Provide all sides of one booklet, starting with the outer front and following each front with its back. Page ranges refer to the resulting individual pages. Grid settings such as trimming, fill order, and scale apply to each half.
+
 **Booklet** uses two columns. The default two-row, eight-page layout is:
 
 | Position | Front | Back |

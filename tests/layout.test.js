@@ -14,6 +14,29 @@ test('rotation improves fit on wide cells',()=>{const plan=makeLayout({...config
 test('rejects impossible geometry and noninteger grid dimensions',()=>{for(const patch of [{margin:400},{cols:2.5},{gap:-1},{rows:0},{width:NaN},{width:4000}])assert.throws(()=>makeLayout({...config,...patch},pages));});
 test('reports blank cells, tiny text and inefficient paper use',()=>{const plan=makeLayout({...config,cols:6,rows:6,range:'1'},pages);assert.equal(plan.blank,35);assert.ok(plan.warnings.length>=3);});
 test('grid flow and reversal determine physical cell order',()=>{const input=[0,1,2,3,4,5];assert.deepEqual(arrange(input,3,2,'grid','column'),[[0,2,4,1,3,5]]);assert.deepEqual(arrange(input,3,2,'grid','snake'),[[0,1,2,5,4,3]]);assert.deepEqual(arrange(input,3,2,'grid','row',true),[[5,4,3,2,1,0]]);assert.deepEqual(arrange([0,1,2],2,2,'grid','column'),[[0,2,1,null]]);});
+test('grid splits source spreads before applying ranges and cell flow',()=>{
+  const spreads=Array.from({length:2},()=>({width:792,height:612}));
+  const plan=makeLayout({...config,sourceSplit:'left-right',range:'4,1,2',flow:'column'},spreads);
+  assert.deepEqual(plan.sides,[[3,1,0,null]]);
+  assert.deepEqual(plan.placements[0].map(p=>p&&[p.index,p.crop.x,p.crop.width]),[[1,396,396],[0,396,396],[0,0,396],null]);
+  assert.equal(makeLayout({...config,mode:'booklet',sourceSplit:'left-right'},spreads).indices.length,2);
+});
+test('grid can restore a duplex booklet to reading order before selecting split pages',()=>{
+  const spreads=Array.from({length:4},()=>({width:792,height:612}));
+  const options={...config,sourceSplit:'booklet'};
+  const plan=makeLayout(options,spreads);
+  assert.deepEqual(plan.placements.flat().map(p=>[p.index,p.half]),[[0,1],[1,0],[2,1],[3,0],[3,1],[2,0],[1,1],[0,0]]);
+  const selected=makeLayout({...options,range:'8,1',reverse:true},spreads);
+  assert.deepEqual(selected.placements[0].slice(0,2).map(p=>[p.index,p.half]),[[0,1],[0,0]]);
+  assert.throws(()=>makeLayout(options,spreads.slice(0,3)),/front and back/);
+});
+test('split grid trimming and readability use the selected half of a spread',()=>{
+  const spread={width:792,height:612,halfBounds:[{x:40,y:80,width:250,height:300},null],textSamples:[{x:70,size:12,count:10}]};
+  const plan=makeLayout({...config,sourceSplit:'left-right',trimMargins:true,trimPadding:0},[spread]);
+  assert.deepEqual(plan.placements[0].slice(0,2).map(p=>p.crop),[{x:40,y:80,width:250,height:300},{x:396,y:0,width:396,height:612}]);
+  assert.equal(plan.trimmed,1);
+  assert.deepEqual(checkReadability(plan.placements,[spread]).unknown,[2]);
+});
 test('alignment and independent gaps place scaled pages correctly',()=>{const plan=makeLayout({...config,rowGap:36,pageScale:50,alignX:'right',alignY:'bottom',rotate:false},pages),p=plan.placements[0][0];assert.equal(p.x+p.width,18+plan.cellWidth);assert.equal(p.y+p.height,18+plan.cellHeight);assert.equal(plan.placements[0][2].y+plan.placements[0][2].height,792-18);assert.equal(plan.rowGap,36);});
 test('forced rotation and enlargement cap stay within each cell',()=>{const plan=makeLayout({...config,cols:1,rows:1,forceRotate:true,enlarge:false,pageScale:75},[{width:100,height:200}]);assert.equal(plan.placements[0][0].rotate,true);assert.equal(plan.placements[0][0].scale,.75);assert.throws(()=>makeLayout({...config,pageScale:101},pages));});
 test('booklet placement ignores grid customization',()=>{const plan=makeLayout({...config,mode:'booklet',rotate:false,flow:'column',reverse:true,pageScale:25,forceRotate:true,alignX:'right',enlarge:false},pages),plain=makeLayout({...config,mode:'booklet',rotate:false},pages);assert.deepEqual(plan.placements,plain.placements);});

@@ -22,6 +22,10 @@
         <form id="layout" novalidate>
           <div class="presets" aria-label="Layout presets"><button type="button" data-preset="letter">2 × 2 · Letter</button><button type="button" data-preset="tabloid">3 × 2 · Tabloid</button><button type="button" data-preset="booklet">Folded booklet</button><button type="button" data-preset="passport">Passport booklet</button></div>
           <label>Arrangement<select id="mode"><option value="grid">Grid · pages in reading order</option><option value="booklet">Booklet · fold and bind</option><option value="passport">Passport · landscape pages, horizontal fold</option><option value="spread">Two-column spreads · fold into a booklet</option></select></label>
+          <div id="source-split-field">
+            <label>Split source pages<select id="source-split" aria-describedby="source-split-help"><option value="none">Keep source pages whole</option><option value="left-right">Split down the middle · left, then right</option><option value="booklet">Split and restore reading order from booklet sheets</option></select></label>
+            <p id="source-split-help" class="help">Use this when each uploaded page already contains two pages side by side.</p>
+          </div>
           <p id="booklet-help" class="help" hidden>Two columns in booklet order. With multiple rows, cut the rows apart, fold each pair, and nest them in reading order. For duplex printing, flip on the long edge on portrait paper or the short edge on landscape paper.</p>
           <div id="spread-options" hidden>
             <p class="help">In Google Docs, choose <strong>File → Download → PDF Document</strong>, then upload the PDF. Each landscape page is split down the middle. In reading order, the first spread holds pages 1 and 2, the second holds pages 3 and 4, and so on. Keep text and images on one side of the split.</p>
