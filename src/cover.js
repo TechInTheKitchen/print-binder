@@ -1,3 +1,5 @@
+import {foldedModes} from './layout.js';
+
 export function addCover(layout,body,cover,blankBack=true,options={}) {
   if(!cover)return {source:body,layout};
   if(cover.pages.length<1||cover.pages.length>2)throw new Error('Choose a one- or two-page cover document.');
@@ -16,7 +18,7 @@ export function addCover(layout,body,cover,blankBack=true,options={}) {
     sides.push([offset+i]);placements.push([{index:offset+i,rotate:false,scale,x:inkInset,y:inkInset,width:inkWidth,height:inkHeight,crop:{x:(page.width-width)/2,y:(page.height-height)/2,width,height}}]);
     sideTypes.push(i?'cover-back':'cover-front');
   }
-  if(cover.pages.length===1&&(layout.mode==='booklet'||layout.mode==='passport'||blankBack)){sides.push([]);placements.push([]);sideTypes.push('cover-blank');}
+  if(cover.pages.length===1&&(foldedModes.includes(layout.mode)||blankBack)){sides.push([]);placements.push([]);sideTypes.push('cover-blank');}
   const warnings=[...layout.warnings,...(cover.warnings||[]).map(s=>`Cover: ${s}`)];
   if(cover.pages.some(p=>Math.abs((p.width/p.height)/(inkWidth/inkHeight)-1)>.01))warnings.push('The cover proportions differ from the printable area. Cover edges are cropped symmetrically to fill the artwork area. Review the cover preview.');
   warnings.push(`Cover: cut at the trim marks for a ${(coverTrim.width/72).toFixed(2)} × ${(coverTrim.height/72).toFixed(2)} in finished cover. Artwork extends ${(bleed/72).toFixed(3)} in beyond each cut. Keep important text inside the cuts; the finished cover is smaller than the output paper. Print at actual size (100%).`);

@@ -11,7 +11,7 @@ export function staplePoints(layout,side) {
       const left=originX+col*(layout.cellWidth+layout.gap);
       for(const fraction of [1/3,2/3])marks.push({x:left+layout.cellWidth*fraction,y});
     }
-  } else if(layout.mode==='booklet') {
+  } else if(layout.mode==='booklet'||layout.mode==='spread') {
     const x=originX+layout.cellWidth+layout.gap/2;
     for(let row=0;row<layout.rows;row++) {
       if(!placements.slice(row*2,row*2+2).some(Boolean))continue;

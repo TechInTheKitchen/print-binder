@@ -1,5 +1,6 @@
 import {sourceCrops} from './margins.js';
 export const papers = {letter:[612,792], tabloid:[792,1224], legal:[612,1008], a4:[595.276,841.89], a3:[841.89,1190.551]};
+export const foldedModes = ['booklet','passport','spread'];
 export function parseRange(value, count) {
   if (!value.trim()) return Array.from({length:count},(_,i)=>i);
   const pages=[];
@@ -53,7 +54,46 @@ export function arrange(indices, cols, rows, mode, flow='row', reverse=false) {
   }
   return sides;
 }
+
+function makeSpreadLayout(config,pages) {
+  const indices=parseRange(config.range,pages.length);
+  if(!indices.length)throw new Error('Choose at least one source spread.');
+  const first=pages[indices[0]];
+  const {width,height}=config.matchSource?first:config;
+  if(![width,height].every(value=>Number.isFinite(value)&&value>=72&&value<=3456))throw new Error('Paper dimensions must be between 1 and 48 inches.');
+
+  // Half IDs refer to occurrences in the selected spread sequence, including repeats.
+  const halves=indices.flatMap((_,i)=>[2*i,2*i+1]);
+  const back=config.coverOrder==='front-back'?1:0;
+  const readingOrder=[1-back,...halves.slice(2),back];
+  while(readingOrder.length%4)readingOrder.splice(-1,0,null);
+  const sides=arrange(readingOrder,2,1,'booklet');
+  const cellWidth=width/2;
+  let area=0,minScale=Infinity;
+  const placements=sides.map(side=>side.map((half,slot)=>{
+    if(half===null)return null;
+    const index=indices[Math.floor(half/2)],original=pages[index];
+    const scale=Math.min(width/original.width,height/original.height);
+    const w=original.width*scale/2,h=original.height*scale;
+    area+=w*h;
+    minScale=Math.min(minScale,scale);
+    return {index,rotate:false,scale,width:w,height:h,x:slot===0?cellWidth-w:cellWidth,y:(height-h)/2,
+      crop:{x:half%2*original.width/2,y:0,width:original.width/2,height:original.height},
+      label:half===back?'back cover':half===1-back?'front cover':String(half-1),
+      pageNumber:config.pageNumbers&&half>=2?half-1:null};
+  }));
+  const blank=readingOrder.filter(half=>half===null).length;
+  const warnings=[];
+  if(indices.some(index=>pages[index].width<=pages[index].height))warnings.push('Some source spreads are portrait or square. Each page is still split at its vertical midpoint. Check the preview for misplaced or split content.');
+  if(indices.some(index=>Math.abs((pages[index].width/pages[index].height)/(width/height)-1)>.001))warnings.push('Aspect ratio mismatch leaves extra white space at the outer edges or at the top and bottom. The halves keep their proportions and meet at the fold.');
+  if(blank)warnings.push(`${blank} blank pages added inside the back cover to complete the last sheet.`);
+  if(minScale<.5)warnings.push(`The smallest page is ${Math.round(minScale*100)}% of its original size. Fine print may be difficult to read.`);
+  return {...config,width,height,cols:2,rows:1,margin:0,gap:0,rowGap:0,originX:0,originY:0,cellWidth,cellHeight:height,
+    indices,sides,placements,blank,coverage:area/(sides.length*width*height),minScale,warnings,trimmed:0,removed:0};
+}
+
 export function makeLayout(config, pages) {
+  if(config.mode==='spread')return makeSpreadLayout(config,pages);
   const {width,height,cols,rows,margin,mode}=config;
   const gap=config.edgeToEdge?0:config.gap;
   const rowGap=config.edgeToEdge?0:config.rowGap??gap,pageScale=config.pageScale??100;

@@ -25,3 +25,6 @@ main{padding-top:16px}
 .preview-head{margin-bottom:16px}
 .preview-head .stats{flex:1;min-width:0;margin:0}
 @media(max-width:420px){.preview-head{flex-wrap:wrap}.preview-head .stats{flex-basis:100%}}
+.form-warning{color:var(--warning);padding:8px 10px;border-left:2px solid var(--warning);background:var(--surface-2)}
+.mark-options{min-width:0;margin:0 0 16px;padding:10px 12px 0;border:1px solid var(--line);border-radius:7px}
+.mark-options legend{padding:0 4px;font-weight:600;color:var(--ink)}

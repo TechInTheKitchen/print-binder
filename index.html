@@ -21,17 +21,24 @@
         <div class="section-title"><span class="step">02</span><h2>Shape your sheet</h2></div>
         <form id="layout" novalidate>
           <div class="presets" aria-label="Layout presets"><button type="button" data-preset="letter">2 × 2 · Letter</button><button type="button" data-preset="tabloid">3 × 2 · Tabloid</button><button type="button" data-preset="booklet">Folded booklet</button><button type="button" data-preset="passport">Passport booklet</button></div>
-          <label>Arrangement<select id="mode"><option value="grid">Grid · pages in reading order</option><option value="booklet">Booklet · fold and bind</option><option value="passport">Passport · landscape pages, horizontal fold</option></select></label>
+          <label>Arrangement<select id="mode"><option value="grid">Grid · pages in reading order</option><option value="booklet">Booklet · fold and bind</option><option value="passport">Passport · landscape pages, horizontal fold</option><option value="spread">Two-column spreads · fold into a booklet</option></select></label>
           <p id="booklet-help" class="help" hidden>Two columns in booklet order. With multiple rows, cut the rows apart, fold each pair, and nest them in reading order. For duplex printing, flip on the long edge on portrait paper or the short edge on landscape paper.</p>
+          <div id="spread-options" hidden>
+            <p class="help">In Google Docs, choose <strong>File → Download → PDF Document</strong>, then upload the PDF. Each landscape page is split at its vertical midpoint. Keep text and images on one side of the split. After the covers, pages should read left to right across each spread.</p>
+            <label>Cover order on the first spread<select id="cover-order"><option value="back-front">Back cover left, front cover right</option><option value="front-back">Front cover left, back cover right</option></select></label>
+            <label class="toggle"><input id="page-numbers" type="checkbox" aria-describedby="page-numbers-help"> Number interior pages in reading order</label>
+            <p id="page-numbers-help" class="help">Numbers print at the bottom center of each half. Existing headers, footers, and numbers are part of the uploaded artwork.</p>
+            <p id="aspect-warning" class="help form-warning"><strong>Match the source aspect ratio</strong> to avoid extra white space around the outside. Match the source paper size to keep the original size and margins. Review the preview and print at 100% with a short-edge duplex flip for landscape sheets.</p>
+          </div>
           <div id="passport-options" hidden>
             <label class="toggle"><input id="passport-actual-size" type="checkbox" checked> Keep original page size (shrink only)</label>
             <p class="help">One signature, with the first and last selected pages on the outside. Bind at the horizontal seam. Cut away unused columns or the blank half of a final double-sided center leaf; do not bind those empty areas.</p>
           </div>
-          <div class="field-row"><label>Paper size<select id="paper"><option value="letter">Letter · 8.5 × 11 in</option><option value="tabloid">Tabloid · 11 × 17 in</option><option value="legal">Legal · 8.5 × 14 in</option><option value="a4">A4 · 210 × 297 mm</option><option value="a3">A3 · 297 × 420 mm</option><option value="custom">Custom</option></select></label><label>Orientation<select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div>
+          <div class="field-row"><label>Paper size<select id="paper"><option id="source-paper" value="source" hidden>Match first selected spread</option><option value="letter" selected>Letter · 8.5 × 11 in</option><option value="tabloid">Tabloid · 11 × 17 in</option><option value="legal">Legal · 8.5 × 14 in</option><option value="a4">A4 · 210 × 297 mm</option><option value="a3">A3 · 297 × 420 mm</option><option value="custom">Custom</option></select></label><label id="orientation-field">Orientation<select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div>
           <div class="field-row" id="custom-paper" hidden><label>Width (in)<input id="width" type="number" min="1" max="48" step="0.01" value="8.5"></label><label>Height (in)<input id="height" type="number" min="1" max="48" step="0.01" value="11"></label></div>
-          <div class="field-row"><label>Columns<input id="cols" type="number" min="1" max="16" value="2"></label><label>Rows<input id="rows" type="number" min="1" max="16" value="2"></label><label>Units<select id="units"><option value="in">Inches</option><option value="mm">mm</option></select></label></div>
-          <div class="field-row"><label>Outer margin<input id="margin" type="number" min="0" step="0.01" value="0.25"></label><label>Column gap<input id="gap" type="number" min="0" step="0.01" value="0.12"></label><label>Row gap<input id="row-gap" type="number" min="0" step="0.01" value="0.12"></label></div>
-          <label>Source pages<input id="range" type="text" placeholder="All pages, or 1-8, 12, 15-20" aria-describedby="range-help"></label><p class="help" id="range-help">Ranges stay in the order you enter. Leave empty to include every page.</p>
+          <div class="field-row"><label id="cols-field">Columns<input id="cols" type="number" min="1" max="16" value="2"></label><label id="rows-field">Rows<input id="rows" type="number" min="1" max="16" value="2"></label><label>Units<select id="units"><option value="in">Inches</option><option value="mm">mm</option></select></label></div>
+          <div class="field-row" id="spacing-fields"><label>Outer margin<input id="margin" type="number" min="0" step="0.01" value="0.25"></label><label>Column gap<input id="gap" type="number" min="0" step="0.01" value="0.12"></label><label>Row gap<input id="row-gap" type="number" min="0" step="0.01" value="0.12"></label></div>
+          <label><span id="range-label">Source pages</span><input id="range" type="text" placeholder="All pages, or 1-8, 12, 15-20" aria-describedby="range-help"></label><p class="help" id="range-help">Ranges stay in the order you enter. Leave empty to include every page.</p>
           <details id="source-margin-options" open><summary>Source page margins</summary>
             <label class="toggle"><input id="trim-margins" type="checkbox" checked> Trim detected blank page margins</label>
             <label class="toggle"><input id="consistent-trim" type="checkbox" checked> Use the same crop for pages of the same size</label>
@@ -46,12 +53,22 @@
             <label class="toggle"><input id="reverse" type="checkbox"> Reverse source page order</label><label class="toggle"><input id="enlarge" type="checkbox" checked> Allow enlargement beyond original page size</label>
             <p class="help">Scale adjusts each page inside its cell, without cropping. These placement controls apply to Grid mode; booklet order stays fixed.</p>
           </details>
-          <label class="toggle"><input id="edge-to-edge" type="checkbox"> Join pages edge to edge · no gaps</label>
-          <p class="help">Packs matching page tiles tightly together, including embedded cover pages. Overrides row/column gaps and alignment; leaves spare space around the outside. Different page shapes may be cropped to fill the tiles. White space within the source artwork remains.</p>
-          <label class="toggle"><input id="rotate" type="checkbox" checked> Rotate pages when it makes them larger</label><label class="toggle"><input id="guides" type="checkbox"> Add page boundaries for cutting</label>
-          <label class="toggle"><input id="staple-marks" type="checkbox"> Add staple position marks</label>
-          <label id="staple-side-field" hidden>Staple side for each grid page<select id="staple-side"><option value="left">Left edge</option><option value="right">Right edge</option></select></label>
-          <p id="staple-help" class="help" hidden>Two small crosses mark staple positions, one-third and two-thirds down each page, 0.125 in inside the selected edge. Marks are printed; check their placement over your content.</p>
+          <div id="tile-options">
+            <label class="toggle"><input id="edge-to-edge" type="checkbox"> Join pages edge to edge · no gaps</label>
+            <p class="help">Packs matching page tiles tightly together, including embedded cover pages. Overrides row/column gaps and alignment; leaves spare space around the outside. Different page shapes may be cropped to fill the tiles. White space within the source artwork remains.</p>
+            <label class="toggle"><input id="rotate" type="checkbox" checked> Rotate pages when it makes them larger</label>
+          </div>
+          <fieldset class="mark-options">
+            <legend>Print marks</legend>
+            <label id="trim-marks-field" class="toggle"><input id="guides" type="checkbox"> <span id="trim-marks-label">Trim outlines around each page</span></label>
+            <label id="column-cuts-field" class="toggle"><input id="column-cuts" type="checkbox"> Vertical cut lines between columns</label>
+            <label id="row-cuts-field" class="toggle"><input id="row-cuts" type="checkbox"> Horizontal cut lines between rows</label>
+            <label id="fold-ticks-field" class="toggle" hidden><input id="fold-ticks" type="checkbox"> Fold ticks at both ends of the seam</label>
+            <label id="fold-line-field" class="toggle" hidden><input id="fold-line" type="checkbox"> <span id="fold-line-label">Vertical fold line between the two pages</span></label>
+            <label class="toggle"><input id="staple-marks" type="checkbox"> Staple position crosses</label>
+            <label id="staple-side-field" hidden>Staple side for each grid page<select id="staple-side"><option value="left">Left edge</option><option value="right">Right edge</option></select></label>
+            <p id="staple-help" class="help" hidden></p>
+          </fieldset>
           <div class="readability-controls"><label>Warn below estimated text size (pt)<input id="min-text" type="number" min="4" max="24" step="0.5" value="6"></label><p id="text-check" class="help" role="status">Text size will be checked when a document is loaded.</p><p class="help">6 pt is a starting warning limit you can adjust, not a guarantee of readability. Text inside images is not measured. Font design, contrast, and printer quality also matter.</p></div>
           <div id="issues" class="issues" aria-live="polite"></div>
         </form>
@@ -60,7 +77,7 @@
         <p class="help">The layout is baked into the file. Print at actual size / 100%, one output page per sheet. Your printer still controls paper selection and double-sided printing.</p>
         <p id="status" role="status">Choose a document to get started.</p>
       </section>
-      <section class="preview" aria-label="Print preview"><div class="preview-head"><div class="stats"><div><strong id="source-count">—</strong><span>source pages</span></div><div><strong id="sheet-count">—</strong><span id="sheet-label">output pages</span></div><div><strong id="utilization">—</strong><span>sheet coverage</span></div></div><span class="tag" id="layout-tag">2 × 2</span></div><div class="paper-stage"><canvas id="preview-canvas" aria-label="Preview of arranged pages"></canvas><div id="empty-preview"><span>✦</span><p>A place for every page.</p><small>Your sheet preview will appear here.</small></div></div><div class="preview-nav"><button id="prev" class="quiet" aria-label="Previous sheet" disabled>←</button><span id="sheet-position">No document loaded</span><button id="next" class="quiet" aria-label="Next sheet" disabled>→</button></div><p class="help center" id="preview-caption">All source pages fit inside their cells, without cropping.</p></section>
+      <section class="preview" aria-label="Print preview"><div class="preview-head"><div class="stats"><div><strong id="source-count">—</strong><span id="source-label">source pages</span></div><div><strong id="sheet-count">—</strong><span id="sheet-label">output pages</span></div><div><strong id="utilization">—</strong><span>sheet coverage</span></div></div><span class="tag" id="layout-tag">2 × 2</span></div><div class="paper-stage"><canvas id="preview-canvas" aria-label="Preview of arranged pages"></canvas><div id="empty-preview"><span>✦</span><p>A place for every page.</p><small>Your sheet preview will appear here.</small></div></div><div class="preview-nav"><button id="prev" class="quiet" aria-label="Previous sheet" disabled>←</button><span id="sheet-position">No document loaded</span><button id="next" class="quiet" aria-label="Next sheet" disabled>→</button></div><p class="help center" id="preview-caption">All source pages fit inside their cells, without cropping.</p></section>
     </div>
     <footer>Print Binder <b>/</b> Made for the small pleasure of a well-arranged page.</footer>
   </main><script type="module" src="/src/app.js"></script>

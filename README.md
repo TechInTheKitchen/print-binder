@@ -77,6 +77,12 @@ Cut the rows apart, fold each pair, and nest the pairs in reading order. Use one
 
 For this booklet layout, use a long-edge duplex flip on portrait paper or a short-edge flip on landscape paper. Test one sheet first because printer feed direction varies. Large folded stacks may be too thick; separate booklet signatures are not currently supported.
 
+### Two-column spreads from Google Docs
+
+In Google Docs, export your landscape document using **File → Download → PDF Document**. Upload it and choose **Two-column spreads · fold into a booklet**. Each source page is split at its vertical midpoint, so keep each logical page within its own half. By default the first spread is back cover on the left and front cover on the right. You can switch that order. The remaining spreads are read left to right, top to bottom through the document. A partially filled signature gets blank pages inside the back cover.
+
+**Match first selected spread** preserves the original size and margins when the input spreads share a paper size. Selecting paper with different proportions scales the halves uniformly, keeps them together at the fold, and leaves extra white space. Use **Number interior pages in reading order** for bottom-center page numbers. Existing headers and footers remain in the source artwork. Print at 100% and use a short-edge duplex flip on landscape sheets.
+
 ### Passport booklets
 
 Choose **Passport booklet** for two landscape inner pages on each portrait sheet. Both pages retain their original orientation on every side. Passport only arranges pages in booklet order; it does not invert or rotate the artwork. Bind or staple along the horizontal seam between the two pages. For eight source pages, the sheets are front 8/1, back 2/7, then front 6/3, back 4/5 (top/bottom). Print duplex with a short-edge flip on portrait paper, fold the sheets, and nest them. Multiple columns create separate pairs; cut columns apart before folding. Staple marks follow the horizontal seam.
@@ -93,7 +99,9 @@ Scan noise, colored backgrounds, or marks near the edges can prevent trimming. V
 
 The text-size check estimates font sizes after placement and warns below **6 pt** by default; the threshold is adjustable from 4–24 pt. It does not perform OCR or guarantee readability. Scans, outlined text, and image-only pages cannot be checked. Image text within otherwise measurable pages is also not analyzed.
 
-### Staple marks
+### Print marks
+
+Select trim outlines to cut around grid pages or foldable pairs. Vertical and horizontal cut lines mark the space between columns or rows to separate pieces. Use a fold line for a dashed line along the seam, or fold ticks for short marks at its two ends. The controls show the marks that fit the chosen arrangement.
 
 Grid pages can have left- or right-edge marks, 0.125 in inside the displayed mini-page edge. Booklets place marks along each row's inside fold seam, matching on front and back. Two small crosses sit at one-third and two-thirds of the page or row height. Preview, PDF, and ODT output use the same marks.
 
